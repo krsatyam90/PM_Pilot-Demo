@@ -1,16 +1,14 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 
-const NAVY = "#1F3864";
-const TEAL = "#2E75B6";
+const NAVY = "#342720";
+const TEAL = "#943719";
 const AMBER = "#E8A33D";
 const CORAL = "#C0504D";
-const BG = "#F5F7FA";
+const BG = "#fff6e8";
 const BORDER = "#E5E9F0";
 const MUTED = "#6B7280";
 
-const MODEL = "claude-sonnet-5";
-const STORAGE_KEY = "pmpilot_demo_api_key";
-
+import { brief } from "./brief.js";
 const TABS = [
   {
     id: "status",
@@ -45,33 +43,11 @@ const TABS = [
 ];
 
 export default function App() {
-  const [apiKey, setApiKey] = useState("");
-  const [showKeyInput, setShowKeyInput] = useState(true);
   const [activeTab, setActiveTab] = useState("status");
   const [input, setInput] = useState("");
   const [output, setOutput] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-      setApiKey(saved);
-      setShowKeyInput(false);
-    }
-  }, []);
-
-  const saveKey = () => {
-    if (!apiKey.trim()) return;
-    localStorage.setItem(STORAGE_KEY, apiKey.trim());
-    setShowKeyInput(false);
-  };
-
-  const clearKey = () => {
-    localStorage.removeItem(STORAGE_KEY);
-    setApiKey("");
-    setShowKeyInput(true);
-  };
 
   const tab = TABS.find((t) => t.id === activeTab);
 
@@ -88,41 +64,26 @@ export default function App() {
     setError("");
   };
 
+  const [localModel, setLocalModel] = useState(false);
   const generate = async () => {
-    if (!input.trim() || !apiKey.trim()) return;
-    setLoading(true);
     setError("");
-    setOutput("");
+    const draft = brief(input,activeTab);
+    if (!localModel) return setOutput(draft);
+    setLoading(true);
     try {
-      const prompt = `${tab.instructions}\n\n---\nInput:\n${input}`;
-      const response = await fetch("https://api.anthropic.com/v1/messages", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-api-key": apiKey.trim(),
-          "anthropic-version": "2023-06-01",
-          "anthropic-dangerous-direct-browser-access": "true",
-        },
-        body: JSON.stringify({
-          model: MODEL,
-          max_tokens: 1000,
-          messages: [{ role: "user", content: prompt }],
-        }),
+      const res = await fetch("http://127.0.0.1:11434/api/generate", {
+        method: "POST", headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({model:"qwen2.5:0.5b",stream:false,prompt:tab.instructions+"\nSource notes\n"+input}),
+        signal: AbortSignal.timeout(60000)
       });
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data?.error?.message || `Request failed (${response.status})`);
-      }
-      const text = (data.content || [])
-        .filter((b) => b.type === "text")
-        .map((b) => b.text)
-        .join("\n");
-      setOutput(text || "No response generated. Try again.");
-    } catch (e) {
-      setError(e.message || "Something went wrong generating this. Please try again.");
-    } finally {
-      setLoading(false);
-    }
+      if (!res.ok) throw Error();
+      const data = await res.json();
+      if (!data.response?.trim()) throw Error();
+      setOutput("Ollama draft · verify all claims\n"+data.response+"\n\nSource review\n"+draft);
+    } catch {
+      setError("Local model unavailable. Showing the offline review instead.");
+      setOutput(draft);
+    } finally { setLoading(false); }
   };
 
   return (
@@ -150,52 +111,10 @@ export default function App() {
               PMPilot
             </div>
           </div>
-          {!showKeyInput && (
-            <button
-              onClick={clearKey}
-              style={{ background: "none", border: "none", color: MUTED, fontSize: 12, cursor: "pointer", textDecoration: "underline" }}
-            >
-              Change API key
-            </button>
-          )}
         </div>
-        <div style={{ color: MUTED, fontSize: 14, marginBottom: 24, lineHeight: 1.5 }}>
-          Working demo &mdash; paste real project data below and PMPilot drafts the report using Claude.
-          Every output is a draft for you to review, never sent automatically.
-        </div>
-
-        {showKeyInput ? (
-          <div style={{ background: "white", border: `1px solid ${BORDER}`, borderRadius: 14, padding: 20, marginBottom: 16 }}>
-            <div style={{ fontSize: 14, fontWeight: 700, color: NAVY, marginBottom: 6 }}>Enter your Anthropic API key</div>
-            <div style={{ fontSize: 12.5, color: MUTED, marginBottom: 12, lineHeight: 1.5 }}>
-              Get one at{" "}
-              <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noreferrer" style={{ color: TEAL }}>
-                console.anthropic.com
-              </a>
-              . It's stored only in your browser's local storage &mdash; never sent anywhere except directly to Anthropic's API.
-            </div>
-            <div style={{ display: "flex", gap: 8 }}>
-              <input
-                type="password"
-                value={apiKey}
-                onChange={(e) => setApiKey(e.target.value)}
-                placeholder="sk-ant-..."
-                style={{ flex: 1, border: `1px solid ${BORDER}`, borderRadius: 8, padding: "10px 12px", fontSize: 13.5, outline: "none" }}
-              />
-              <button
-                onClick={saveKey}
-                disabled={!apiKey.trim()}
-                style={{
-                  background: apiKey.trim() ? NAVY : "#B9C4D6", color: "white", border: "none",
-                  borderRadius: 8, padding: "10px 18px", fontSize: 13.5, fontWeight: 600,
-                  cursor: apiKey.trim() ? "pointer" : "default",
-                }}
-              >
-                Save
-              </button>
-            </div>
-          </div>
-        ) : (
+        <fieldset disabled={loading} style={{border:0,margin:0,padding:0,minWidth:0}}>
+        <label><input type="checkbox" checked={localModel} onChange={e=>{setLocalModel(e.target.checked);setOutput("");setError("")}}/> Add a draft using Ollama on this computer</label>
+        <p>Organise a weekly update without uploading your notes. Brackets refer to numbered input sentences. Check each item before sharing.</p>
           <>
             <div style={{ display: "flex", gap: 8, marginBottom: 16 }}>
               {TABS.map((t) => (
@@ -205,7 +124,7 @@ export default function App() {
                   style={{
                     flex: 1, padding: "10px 14px", borderRadius: 10,
                     border: activeTab === t.id ? `1.5px solid ${TEAL}` : `1.5px solid ${BORDER}`,
-                    background: activeTab === t.id ? "#E8F1FA" : "white",
+                    background: activeTab === t.id ? "#ffe8cc" : "white",
                     color: activeTab === t.id ? TEAL : "#374151",
                     fontWeight: 600, fontSize: 13.5, cursor: "pointer",
                   }}
@@ -218,7 +137,7 @@ export default function App() {
             <div style={{ background: "white", border: `1px solid ${BORDER}`, borderRadius: 14, padding: 18, marginBottom: 16 }}>
               <textarea
                 value={input}
-                onChange={(e) => setInput(e.target.value)}
+                onChange={(e) => {setInput(e.target.value);setOutput("")}}
                 placeholder={tab.placeholder}
                 rows={7}
                 style={{
@@ -259,7 +178,7 @@ export default function App() {
                 <div style={{ padding: "14px 20px", borderBottom: `1px solid ${BORDER}`, display: "flex", alignItems: "center", gap: 8 }}>
                   <div style={{ width: 6, height: 6, borderRadius: "50%", background: AMBER }} />
                   <div style={{ fontSize: 12, fontWeight: 700, color: MUTED, letterSpacing: 0.3 }}>
-                    AI-ASSISTED &middot; DRAFT FOR YOUR REVIEW
+                    LOCAL DRAFT · CHECK AGAINST SOURCE
                   </div>
                 </div>
                 <div style={{ padding: 20, fontSize: 14, lineHeight: 1.6, color: "#262626", whiteSpace: "pre-wrap" }}>
@@ -268,7 +187,7 @@ export default function App() {
               </div>
             )}
           </>
-        )}
+        </fieldset>
       </div>
     </div>
   );

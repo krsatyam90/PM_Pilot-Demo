@@ -14,23 +14,21 @@ flowchart LR
 
 **Suggested evaluation** — Compare each claim with the original notes. Flag owners, dates or risks the notes do not support.
 
-A working demo of **PMPilot** — the generative AI assistant for internal project management
-proposed in my Project Management capstone (Generative AI track, NexCore Technologies scenario).
+## Run locally
 
-The demo makes real calls to Claude (Anthropic's API) and generates
-grounded drafts from whatever project data you paste in.
+```sh
+npm ci
+npm run dev
+```
 
-## What it does
+Open the URL printed by Vite. Choose Status Report, Risk Summary or Meeting Notes, then try an example. No API key is required. Run `node --test brief.test.js` for local checks and `npm run build` to produce a static build.
 
-Three tabs, matching the GenAI use cases defined in the capstone report (Deliverable 9):
+The offline mode groups sentences by keywords, keeps the original wording and flags possible risks. Negation can fool it. Check the numbered evidence before assigning work.
 
-| Tab | Input | Output |
-|---|---|---|
-| **Status Report** | Raw updates (Jira changes, Slack messages, notes) | A structured weekly status draft: overall status, key updates, blockers, next steps |
-| **Risk Summary** | Project notes or ticket data | Up to 3 grounded risks, each with severity and a suggested mitigation |
-| **Meeting Notes** | A meeting transcript or rough notes | A short summary plus extracted action items with owner/due date |
+For optional generation, run Ollama locally with `qwen2.5:0.5b` installed. Only the opt-in mode sends notes to the local service. If it is unavailable, the offline draft remains visible. An older version used a browser-stored provider key. Remove that old site data if you used it.
 
 ## A review exercise
+
 
 Try this fictional update in Meeting Notes.
 
@@ -38,19 +36,3 @@ Try this fictional update in Meeting Notes.
 
 A useful summary keeps approval open. If the draft says Priya owns the release or promises a launch on Monday, the reviewer should reject those claims. Track invented commitments separately from missed blockers.
 
-## Run locally
-
-```bash
-git clone https://github.com/krsatyam90/PM_Pilot-Demo.git
-cd PM_Pilot-Demo
-npm ci
-npm run dev
-```
-
-Use Node.js 18 or later and open the address printed by Vite. The React interface and API calls are in [App.jsx](src/App.jsx).
-
-## Data and cost
-
-The demo sends input to Anthropic for generation and stores the key in browser local storage. API calls may incur charges. Use fictional updates, a restricted test key and a private machine. Clear the site's data after testing. A shared deployment would need server-side credentials, access controls and spending limits.
-
-[Related case study on checking claims](https://github.com/krsatyam90/product-portfolio/tree/main/projects/claim-check)
