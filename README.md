@@ -30,57 +30,27 @@ Three tabs, matching the GenAI use cases defined in the capstone report (Deliver
 | **Risk Summary** | Project notes or ticket data | Up to 3 grounded risks, each with severity and a suggested mitigation |
 | **Meeting Notes** | A meeting transcript or rough notes | A short summary plus extracted action items with owner/due date |
 
-Every prompt explicitly instructs Claude not to invent facts, names, numbers, or risks that
-aren't present in the pasted input — this mirrors the hallucination risk (R2) and the
-"AI drafts, human reviews" governance principle documented in the capstone's Risk Register
-and Execution Strategy. Every output is labeled **"AI-assisted · draft for your review,"**
-never presented as final.
+## A review exercise
 
-## Running it locally
+Try this fictional update in Meeting Notes.
 
-You'll need [Node.js](https://nodejs.org) 18+ installed.
+> The checkout fix passed staging. Priya can review the logs next week. Release approval is pending.
+
+A useful summary keeps approval open. If the draft says Priya owns the release or promises a launch on Monday, the reviewer should reject those claims. Track invented commitments separately from missed blockers.
+
+## Run locally
 
 ```bash
-npm install
+git clone https://github.com/krsatyam90/PM_Pilot-Demo.git
+cd PM_Pilot-Demo
+npm ci
 npm run dev
 ```
 
-Then open the local URL Vite prints (usually `http://localhost:5173`).
+Use Node.js 18 or later and open the address printed by Vite. The React interface and API calls are in [App.jsx](src/App.jsx).
 
-On first load, you'll be asked for an Anthropic API key. Get one at
-[console.anthropic.com](https://console.anthropic.com/settings/keys). The key is stored only
-in your browser's `localStorage` — it's never sent anywhere except directly to Anthropic's API
-from your own machine.
+## Data and cost
 
-## A note on the API key setup
+The demo sends input to Anthropic for generation and stores the key in browser local storage. API calls may incur charges. Use fictional updates, a restricted test key and a private machine. Clear the site's data after testing. A shared deployment would need server-side credentials, access controls and spending limits.
 
-This demo calls the Anthropic API directly from the browser using the
-`anthropic-dangerous-direct-browser-access` header, which is fine for a local demo or portfolio
-piece like this one. It is **not** how you'd ship this to real users — a production version of
-PMPilot would route requests through a backend so the API key never touches the client. That
-backend/API-gateway layer is exactly what Deliverable 3 (WBS) and Deliverable 6 (Execution
-Strategy) in the capstone scope out as real engineering work, beyond what this demo needs to
-prove the concept.
-
-## Project structure
-
-```
-pmpilot-demo/
-├── index.html
-├── package.json
-├── vite.config.js
-└── src/
-    ├── main.jsx      # React entry point
-    ├── App.jsx        # PMPilot UI + API calls
-    └── index.css
-```
-
-## Built with
-
-React + Vite. No backend, no database — intentionally minimal so the AI generation is the
-whole story.
-
----
-Part of a Project Management capstone project (Generative AI track). See the full capstone
-report and slide deck for the complete charter, schedule, budget, risk register, governance
-plan, and closure strategy this demo is scoped from.
+[Related case study on checking claims](https://github.com/krsatyam90/product-portfolio/tree/main/projects/claim-check)
