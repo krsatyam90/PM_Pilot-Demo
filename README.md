@@ -1,9 +1,23 @@
-# PMPilot Demo
+# PMPilot
+
+**Project operations** · [Portfolio](https://github.com/krsatyam90/product-portfolio)
+
+Which blockers need a decision before the next status meeting?
+
+```mermaid
+flowchart LR
+  A["Project updates"] --> B["Draft report"] --> C["Human review"]
+  style A fill:#fff2cb,stroke:#87532c,color:#241d18
+  style B fill:#ffcfba,stroke:#a23f20,color:#241d18
+  style C fill:#28221e,stroke:#28221e,color:#ffffff
+```
+
+**Suggested evaluation** — Compare each claim with the original notes. Flag owners, dates or risks the notes do not support.
 
 A working demo of **PMPilot** — the generative AI assistant for internal project management
 proposed in my Project Management capstone (Generative AI track, NexCore Technologies scenario).
 
-This isn't a static mockup. It makes real calls to Claude (Anthropic's API) and generates
+The demo makes real calls to Claude (Anthropic's API) and generates
 grounded drafts from whatever project data you paste in.
 
 ## What it does
