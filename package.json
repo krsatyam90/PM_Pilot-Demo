@@ -2,12 +2,13 @@
   "name": "pmpilot-demo",
   "private": true,
   "version": "1.0.0",
-  "description": "Working demo of PMPilot \u2014 a generative AI assistant for internal project management tasks. Built as part of a PM capstone project.",
+  "description": "Turn project notes into a reviewable status update with sentence references.",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node --test brief.test.js"
   },
   "dependencies": {
     "react": "^18.3.1",

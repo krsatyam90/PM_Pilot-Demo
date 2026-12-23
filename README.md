@@ -1,38 +1,22 @@
 # PMPilot
 
-**Project operations** · [Portfolio](https://github.com/krsatyam90/product-portfolio)
+“The checkout fix passed staging. Priya can review the logs next week. Release approval is pending.”
 
-Which blockers need a decision before the next status meeting?
+If a status report turns that into “Priya will release on Monday”, the report has created a commitment nobody made. That’s the mistake I wanted to catch in this project management capstone.
 
-```mermaid
-flowchart LR
-  A["Project updates"] --> B["Draft report"] --> C["Human review"]
-  style A fill:#fff2cb,stroke:#87532c,color:#241d18
-  style B fill:#ffcfba,stroke:#a23f20,color:#241d18
-  style C fill:#28221e,stroke:#28221e,color:#ffffff
-```
+## Try it
 
-**Suggested evaluation** — Compare each claim with the original notes. Flag owners, dates or risks the notes do not support.
+Run `npm ci` and `npm run dev`. Open the address Vite prints. Paste the three sentences above into Meeting Notes, then switch to Risk Summary. Check which sentence supports each line and whether the release is still marked as pending.
 
-## Run locally
+The offline version groups sentences with keyword rules and retains the original wording. A reference points to the numbered sentence after duplicate removal. “No blockers” can still match the blocker rule, so I treat the output as a draft.
 
-```sh
-npm ci
-npm run dev
-```
+For optional model drafting, install `qwen2.5:0.5b` in Ollama and enable the local model. The browser sends the request to Ollama on your computer. If it is unavailable, the offline draft remains usable.
 
-Open the URL printed by Vite. Choose Status Report, Risk Summary or Meeting Notes, then try an example. No API key is required. Run `node --test brief.test.js` for local checks and `npm run build` to produce a static build.
+## Checks
 
-The offline mode groups sentences by keywords, keeps the original wording and flags possible risks. Negation can fool it. Check the numbered evidence before assigning work.
+- `npm test` runs the offline grouping tests.
+- `npm run build` produces the static frontend.
 
-For optional generation, run Ollama locally with `qwen2.5:0.5b` installed. Only the opt-in mode sends notes to the local service. If it is unavailable, the offline draft remains visible. An older version used a browser-stored provider key. Remove that old site data if you used it.
+I’d evaluate missed blockers and invented commitments separately. A missed risk delays escalation. A made-up owner sends work to the wrong person.
 
-## A review exercise
-
-
-Try this fictional update in Meeting Notes.
-
-> The checkout fix passed staging. Priya can review the logs next week. Release approval is pending.
-
-A useful summary keeps approval open. If the draft says Priya owns the release or promises a launch on Monday, the reviewer should reject those claims. Track invented commitments separately from missed blockers.
-
+[More product work](https://github.com/krsatyam90/product-portfolio)
